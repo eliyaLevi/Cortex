@@ -7,5 +7,6 @@ async function bootstrap() {
     origin: process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173',
   });
   await app.listen(Number(process.env.PORT ?? 3000));
+  console.log(`listener to port ${process.env.PORT ?? 3000}`);
 }
 void bootstrap();

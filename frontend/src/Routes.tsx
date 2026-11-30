@@ -16,7 +16,7 @@ const AppRoutes = memo(() => {
           element={
             <WorkspacePage
               title="Repositories"
-              description="ניהול הריפוזיטוריז המחוברים לחשבון שלך."
+              description="ניתוח קוד בריפוזיטורי ציבורי."
               icon={<FolderGit2 />}
             />
           }

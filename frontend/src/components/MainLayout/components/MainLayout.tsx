@@ -13,7 +13,7 @@ import {
   Settings,
   X,
 } from "lucide-react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import type ChatPage from "../../ChatPage";
 import ConversationRow from "../../ConversationRow";
 import Header from "../../Header";
@@ -36,6 +36,7 @@ const MainLayout = memo(() => {
   const [refreshing, setRefreshing] = useState(false);
   const [refreshLabel, setRefreshLabel] = useState("אונדקס לפני 12 דקות");
   const navigate = useNavigate();
+  const isRepositoryAnalysis = useLocation().pathname === "/repositories";
   const conversations = useChatStore((state) => state.conversations);
   const activeConversationId = useChatStore(
     (state) => state.activeConversationId,
@@ -81,7 +82,12 @@ const MainLayout = memo(() => {
   return (
     <Box className="app-shell" dir="rtl" sx={layoutStyles.shell}>
       <Header />
-      <Box className="workspace" sx={layoutStyles.workspace}>
+      <Box className="workspace" sx={isRepositoryAnalysis ? {
+        ...layoutStyles.workspace,
+        gridTemplateColumns: "minmax(255px, 300px) minmax(0, 1fr)",
+        "@media (max-width: 1100px)": { gridTemplateColumns: "minmax(230px, 270px) minmax(0, 1fr)" },
+        "@media (max-width: 700px)": { display: "block", minHeight: "calc(100dvh - 58px)" },
+      } : layoutStyles.workspace}>
         <Box
           component="aside"
           className={`conversation-sidebar ${sidebarOpen ? "is-open" : ""}`}
@@ -195,6 +201,11 @@ const MainLayout = memo(() => {
         </Box>
 
         <Box component="main" className="main-panel" sx={layoutStyles.main}>
+          {isRepositoryAnalysis && (
+            <Box component="button" onClick={() => setSidebarOpen(true)} aria-label="פתח תפריט" sx={{ display: "none", "@media (max-width: 700px)": { display: "flex", alignSelf: "flex-start", margin: "15px 17px 0", border: 0, background: "transparent", color: "#aeb8d0", cursor: "pointer" } }}>
+              <Menu size={20} />
+            </Box>
+          )}
           <Box sx={{ display: "none" }}>
             <Box component="button" onClick={() => setSidebarOpen(true)} aria-label="פתח שיחות">
               <Menu />
@@ -227,7 +238,7 @@ const MainLayout = memo(() => {
           />
         </Box>
 
-        <RepositoryPanel
+        {!isRepositoryAnalysis && <RepositoryPanel
           repository={selectedRepo}
           open={repoPanelOpen}
           refreshing={refreshing}
@@ -238,7 +249,7 @@ const MainLayout = memo(() => {
             setComposer(text);
             navigate("/");
           }}
-        />
+        />}
       </Box>
       {(sidebarOpen || repoPanelOpen) && (
         <Box
