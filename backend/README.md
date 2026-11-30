@@ -57,8 +57,32 @@ of supported code, or a truncated GitHub file tree. It uses unauthenticated
 GitHub API requests (one per file plus three for metadata), so GitHub's rate
 limits may prevent analyzing large repositories.
 
-The code is read-only and is not stored, executed, or sent to an AI service.
-Embeddings, persistent indexing and semantic search are not yet implemented.
+The repository analysis is read-only and the returned code is not stored,
+executed, or sent to an AI service. Persistent indexing and semantic search are
+not yet implemented.
+
+## OpenAI embeddings
+
+Set `OPENAI_API_KEY` in `backend/.env` to your OpenAI API key. Never commit or
+share this key. An OpenAI account with API access and available billing/quota
+is required; embedding requests may incur charges.
+
+With the backend running, use another PowerShell terminal:
+
+```powershell
+$body = @{ text = 'function add(a, b) { return a + b; }' } | ConvertTo-Json
+$result = Invoke-RestMethod -Uri 'http://localhost:3000/embeddings' -Method Post -ContentType 'application/json' -Body $body
+$result.model
+$result.embedding.Count
+```
+
+The submitted text is sent to OpenAI using `text-embedding-3-small`. Only send
+code you are permitted to share with OpenAI and review its data policies. The
+endpoint accepts one non-empty text of up to 20,000 characters; OpenAI's model
+also has a token limit and rejects oversized input. It accepts requests only
+from localhost to reduce unintended access; it does not authenticate local
+users and is intended for local development. Embeddings are returned to the
+caller but are not yet stored or generated automatically for repository chunks.
 
 The frontend's Repositories page can also run the analysis and display its
 chunks. Start the frontend with `npm run dev` from `frontend`. The frontend
